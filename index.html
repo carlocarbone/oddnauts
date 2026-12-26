@@ -21,7 +21,9 @@
 	body { margin: 0; background: #1b1024; color: #fff; font: 19px/1.4 Oddnauts, system-ui, sans-serif; text-align: center; overflow-x: clip; }
 	main { max-width: 560px; margin: auto; padding-bottom: 40px; background: #2a1b33 url(ing_plancia.webp) top center / 100% auto no-repeat; box-shadow: 0 0 60px #000; }
 	.oblo { aspect-ratio: 540 / 452; position: relative; }
-	.logo { position: absolute; top: 9%; left: 50%; width: 66%; transform: translateX(-50%); }
+	.logo { position: absolute; top: 13%; left: 50%; width: 66%; transform: translateX(-50%); }
+	#lingua { position: absolute; top: 8px; right: 8px; z-index: 1; min-height: 44px; padding: 6px 16px; border: 3px solid #d9a53a; border-radius: 22px; background: #2d1a4a; color: #ffe9b0; font: 17px Oddnauts, sans-serif; cursor: pointer; }
+	#lingua:focus-visible { outline: 3px solid #fff; }
 	.ciurma { position: absolute; bottom: 3%; left: 5%; right: 5%; display: flex; align-items: flex-end; justify-content: space-between; }
 	.ciurma img { width: 23%; transform-origin: bottom; animation: respira 2.4s ease-in-out infinite; }
 	.ciurma img:nth-child(2) { width: 27%; animation-delay: -.6s; }
@@ -49,6 +51,7 @@
 <main>
 	<h1>Oddnauts</h1>
 	<div class="oblo">
+		<button id="lingua" type="button">English</button>
 		<img class="logo" src="ing_logo.webp" alt="Oddnauts">
 		<div class="ciurma"><img src="ing_tenebrone.webp" alt="Tenebrone"><img src="ing_glop.webp" alt="Glop"><img src="ing_tremolo.webp" alt="Tremolo"><img src="ing_scompiglio.webp" alt="Scompiglio"></div>
 	</div>
@@ -92,11 +95,24 @@
 		i1: "On an iPhone?", i2: "We're not on the App Store yet. I knew it. But you can keep trying the game right here, in the browser.", gioca: "PLAY HERE",
 		p1: "On a computer?", p2: "You can cause disasters there too! Play in the browser, with your mouse."
 	};
-	if (!navigator.language.toLowerCase().startsWith("it")) {
-		document.documentElement.lang = "en";
-		for (const e of document.querySelectorAll("[data-t]")) e.textContent = EN[e.dataset.t];
-		document.getElementById("contatti").href = "https://brucedevstudio.com/en/contact/";
-	}
+	// Molti telefoni italiani hanno il browser in inglese: basta l'italiano fra le lingue, o il fuso di Roma. La scelta a mano vince.
+	const italiano = () => navigator.languages.some(l => l.toLowerCase().startsWith("it")) || Intl.DateTimeFormat().resolvedOptions().timeZone === "Europe/Rome";
+	const testi = [...document.querySelectorAll("[data-t]")].map(e => [e, e.textContent, EN[e.dataset.t]]);
+	const cambia = document.getElementById("lingua");
+	const scrivi = it => {
+		document.documentElement.lang = it ? "it" : "en";
+		for (const [e, ita, eng] of testi) e.textContent = it ? ita : eng;
+		document.getElementById("contatti").href = "https://brucedevstudio.com/" + (it ? "" : "en/") + "contact/";
+		cambia.textContent = it ? "English" : "Italiano";
+		cambia.lang = it ? "en" : "it";
+	};
+	const scelta = localStorage.getItem("oddnauts_lingua");
+	scrivi(scelta ? scelta === "it" : italiano());
+	cambia.onclick = () => {
+		const it = document.documentElement.lang !== "it";
+		localStorage.setItem("oddnauts_lingua", it ? "it" : "en");
+		scrivi(it);
+	};
 	const ua = navigator.userAgent;
 	const io = /android/i.test(ua) ? "android" : /iphone|ipad|ipod/i.test(ua) || (/macintosh/i.test(ua) && navigator.maxTouchPoints > 1) ? "iphone" : "pc";
 	const ORDINE = { android: ["android", "elenco", "iphone", "pc"], iphone: ["iphone", "android", "elenco", "pc"], pc: ["pc", "android", "elenco", "iphone"] };

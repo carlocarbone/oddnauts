@@ -35,7 +35,8 @@ const T = {
 	it: { titolo: "Sali a bordo di Oddnauts!", app: "APRI NELL'APP", web: "GIOCA SUL WEB", scarica: "SCARICA L'APP", nota_app: "Non hai ancora l'app? Installala, poi inquadra di nuovo il codice. Puoi anche scriverlo a mano in AMICI.", nota: "Il gioco ti chiederà se vuoi mandare la richiesta d'amicizia. Puoi anche scrivere il codice a mano in AMICI.", rotto: "Questo codice non è valido", rotto_nota: "Chiedi al tuo amico di farti inquadrare di nuovo il QR." },
 	en: { titolo: "Come aboard Oddnauts!", app: "OPEN IN THE APP", web: "PLAY ON THE WEB", scarica: "GET THE APP", nota_app: "Don't have the app yet? Install it, then scan the code again. You can also type it by hand in FRIENDS.", nota: "The game will ask if you want to send the friend request. You can also type the code by hand in FRIENDS.", rotto: "This code isn't valid", rotto_nota: "Ask your friend to show you the QR again." }
 };
-const lingua = navigator.language.toLowerCase().startsWith("it") ? "it" : "en";
+const italiano = () => navigator.languages.some(l => l.toLowerCase().startsWith("it")) || Intl.DateTimeFormat().resolvedOptions().timeZone === "Europe/Rome";
+const lingua = localStorage.getItem("oddnauts_lingua") || (italiano() ? "it" : "en");
 const t = T[lingua];
 const $ = id => document.getElementById(id);
 const codice = location.hash.slice(1).toUpperCase();
