@@ -32,8 +32,8 @@
 <script>
 // Il codice sta dopo il #: non arriva a nessun server. Qui non parte niente: la richiesta la conferma chi gioca, nel gioco.
 const T = {
-	it: { titolo: "Sali a bordo di Oddnauts!", app: "APRI NELL'APP", web: "GIOCA SUL WEB", nota: "Il gioco ti chiederà se vuoi mandare la richiesta d'amicizia. Puoi anche scrivere il codice a mano in AMICI.", rotto: "Questo codice non è valido", rotto_nota: "Chiedi al tuo amico di farti inquadrare di nuovo il QR." },
-	en: { titolo: "Come aboard Oddnauts!", app: "OPEN IN THE APP", web: "PLAY ON THE WEB", nota: "The game will ask if you want to send the friend request. You can also type the code by hand in FRIENDS.", rotto: "This code isn't valid", rotto_nota: "Ask your friend to show you the QR again." }
+	it: { titolo: "Sali a bordo di Oddnauts!", app: "APRI NELL'APP", web: "GIOCA SUL WEB", scarica: "SCARICA L'APP", nota_app: "Non hai ancora l'app? Installala, poi inquadra di nuovo il codice. Puoi anche scriverlo a mano in AMICI.", nota: "Il gioco ti chiederà se vuoi mandare la richiesta d'amicizia. Puoi anche scrivere il codice a mano in AMICI.", rotto: "Questo codice non è valido", rotto_nota: "Chiedi al tuo amico di farti inquadrare di nuovo il QR." },
+	en: { titolo: "Come aboard Oddnauts!", app: "OPEN IN THE APP", web: "PLAY ON THE WEB", scarica: "GET THE APP", nota_app: "Don't have the app yet? Install it, then scan the code again. You can also type it by hand in FRIENDS.", nota: "The game will ask if you want to send the friend request. You can also type the code by hand in FRIENDS.", rotto: "This code isn't valid", rotto_nota: "Ask your friend to show you the QR again." }
 };
 const lingua = navigator.language.toLowerCase().startsWith("it") ? "it" : "en";
 const t = T[lingua];
@@ -46,11 +46,17 @@ $("nota").textContent = buono ? t.nota : t.rotto_nota;
 $("web").textContent = t.web;
 // L'ora distingue un codice inquadrato di nuovo dallo stesso link che Android ripropone.
 const dati = buono ? "amico=" + codice + "&ora=" + Date.now() : "";
-$("web").href = "index.html" + (buono ? "#" + dati : "");
+$("web").href = "gioca.html" + (buono ? "#" + dati : "");
+const android = /android/i.test(navigator.userAgent);
+if (android) { // da Android si gioca solo nell'app
+	$("web").textContent = t.scarica;
+	$("web").href = "./";
+	if (buono) $("nota").textContent = t.nota_app;
+}
 if (buono) {
 	$("codice").textContent = codice;
 	$("codice").hidden = false;
-	if (/android/i.test(navigator.userAgent)) {
+	if (android) {
 		$("app").textContent = t.app;
 		$("app").href = "intent://amico?" + dati + "#Intent;scheme=com.brucedevstudio.oddnauts;package=com.brucedevstudio.oddnauts;end";
 		$("app").hidden = false;

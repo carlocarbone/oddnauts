@@ -1,221 +1,115 @@
 <!DOCTYPE html>
-<html lang="en">
-	<head>
-		<meta charset="utf-8">
-		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
-		<title>Oddnauts (prototipo)</title>
-		<meta name="claude:search" content="Prototipo giocabile di una raccolta di microgiochi caotici di pochi secondi, stile WarioWare. Si tocca lo schermo per fermare un indicatore, mangiare biscotti e schivare sassi con quattro creature buffe. Verticale, per telefono, esportato da Godot.">
-		<style>
-html, body, #canvas {
-	margin: 0;
-	padding: 0;
-	border: 0;
-}
-
-body {
-	color: white;
-	background-color: black;
-	overflow: hidden;
-	touch-action: none;
-}
-
-#canvas {
-	display: block;
-}
-
-#canvas:focus {
-	outline: none;
-}
-
-#status, #status-splash, #status-progress {
-	position: absolute;
-	left: 0;
-	right: 0;
-}
-
-#status, #status-splash {
-	top: 0;
-	bottom: 0;
-}
-
-#status {
-	background-color: #1b1626;
-	display: flex;
-	flex-direction: column;
-	justify-content: center;
-	align-items: center;
-	visibility: hidden;
-}
-
-#status-splash {
-	max-height: 100%;
-	max-width: 100%;
-	margin: auto;
-}
-
-#status-splash.show-image--false {
-	display: none;
-}
-
-#status-splash.fullsize--true {
-	height: 100%;
-	width: 100%;
-	object-fit: contain;
-}
-
-#status-splash.use-filter--false {
-	image-rendering: pixelated;
-}
-
-#status-progress, #status-notice {
-	display: none;
-}
-
-#status-progress {
-	bottom: 10%;
-	width: 50%;
-	margin: 0 auto;
-}
-
-#status-notice {
-	background-color: #5b3943;
-	border-radius: 0.5rem;
-	border: 1px solid #9b3943;
-	color: #e0e0e0;
-	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
-	line-height: 1.3;
-	margin: 0 2rem;
-	overflow: hidden;
-	padding: 1rem;
-	text-align: center;
-	z-index: 1;
-}
-		</style>
-		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
-<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
-
-	</head>
-	<body>
-		<canvas id="canvas">
-			Your browser does not support the canvas tag.
-		</canvas>
-
-		<noscript>
-			Your browser does not support JavaScript.
-		</noscript>
-
-		<div id="status">
-			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">
-			<progress id="status-progress"></progress>
-			<div id="status-notice"></div>
-		</div>
-
-		<script src="index.js"></script>
-		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"mainPack":"index.pck.wasm?v=707e0851","fileSizes":{"index.pck.wasm?v=707e0851":68996992,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
-const GODOT_THREADS_ENABLED = false;
-const engine = new Engine(GODOT_CONFIG);
-
-(function () {
-	const statusOverlay = document.getElementById('status');
-	const statusProgress = document.getElementById('status-progress');
-	const statusNotice = document.getElementById('status-notice');
-
-	let initializing = true;
-	let statusMode = '';
-
-	function setStatusMode(mode) {
-		if (statusMode === mode || !initializing) {
-			return;
-		}
-		if (mode === 'hidden') {
-			statusOverlay.remove();
-			initializing = false;
-			return;
-		}
-		statusOverlay.style.visibility = 'visible';
-		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
-		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
-		statusMode = mode;
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<script>
+// Google riporta qui dopo l'accesso: il gioco sta in gioca.html.
+{ const p = new URLSearchParams(location.search); if (p.has("code") || p.has("error")) location.replace("gioca.html" + location.search + location.hash); }
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oddnauts</title>
+<meta name="description" content="Microgiochi caotici con quattro naufraghi dello spazio. Android: app in prova sul Play Store. iPhone e computer: si gioca dal browser.">
+<meta property="og:title" content="Oddnauts">
+<meta property="og:description" content="Android: app in prova sul Play Store. iPhone e computer: si gioca dal browser.">
+<meta property="og:image" content="https://carlocarbone.github.io/oddnauts/index.icon.png">
+<link rel="icon" href="index.icon.png">
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png">
+<style>
+	@font-face { font-family: Oddnauts; src: url(ing_font.ttf); font-display: swap; }
+	* { box-sizing: border-box; min-width: 0; }
+	:root { color-scheme: dark; }
+	body { margin: 0; background: #1b1024; color: #fff; font: 19px/1.4 Oddnauts, system-ui, sans-serif; text-align: center; overflow-x: clip; }
+	main { max-width: 560px; margin: auto; padding-bottom: 40px; background: #2a1b33 url(ing_plancia.webp) top center / 100% auto no-repeat; box-shadow: 0 0 60px #000; }
+	.oblo { aspect-ratio: 540 / 452; position: relative; }
+	.logo { position: absolute; top: 9%; left: 50%; width: 66%; transform: translateX(-50%); }
+	.ciurma { position: absolute; bottom: 3%; left: 5%; right: 5%; display: flex; align-items: flex-end; justify-content: space-between; }
+	.ciurma img { width: 23%; transform-origin: bottom; animation: respira 2.4s ease-in-out infinite; }
+	.ciurma img:nth-child(2) { width: 27%; animation-delay: -.6s; }
+	.ciurma img:nth-child(3) { width: 19%; animation-delay: -1.2s; }
+	.ciurma img:nth-child(4) { animation-delay: -1.8s; }
+	@keyframes respira { 50% { transform: scale(1.02, .97); } }
+	section { position: relative; margin: 0 16px 30px; padding: 34px 14px 6px; border: 26px solid transparent; border-image: url(ing_pergamena.webp) 40 fill / 26px; color: #4a3222; }
+	.nome { position: absolute; top: -40px; left: 50%; width: 170px; height: 66px; transform: translateX(-50%); display: grid; place-content: center; background: var(--targa) center / contain no-repeat; color: #fff; font-size: 20px; text-shadow: 0 2px 3px #000; }
+	#android .nome { padding-top: 11px; }
+	#iphone .nome { padding-top: 9px; }
+	#blocchi { display: flex; flex-direction: column; padding-top: 34px; }
+	h1 { margin: 0; font-size: 0; }
+	h2 { margin: 0 0 6px; font-size: 27px; line-height: 1.1; }
+	p { margin: 0 0 12px; }
+	.tasto { display: inline-flex; align-items: center; justify-content: center; min-height: 76px; width: min(100%, 300px); padding: 10px 26px; background: url(ing_bottone.webp) center / 100% 100% no-repeat; color: #fff; font-size: 22px; line-height: 1.1; text-decoration: none; text-shadow: 0 2px 0 #1b1024, 0 0 6px #1b1024; }
+	.tasto:focus-visible { outline: 4px solid #5b3a8f; border-radius: 16px; }
+	.tasto:active { transform: scale(.97); }
+	#progressi { margin: 4px 0 8px; padding-top: 14px; border-top: 3px dashed #b99b6b; }
+	#progressi a { color: #5b2a8f; }
+	[hidden] { display: none; }
+	@media (prefers-reduced-motion: reduce) { .ciurma img { animation: none; } }
+</style>
+</head>
+<body>
+<main>
+	<h1>Oddnauts</h1>
+	<div class="oblo">
+		<img class="logo" src="ing_logo.webp" alt="Oddnauts">
+		<div class="ciurma"><img src="ing_tenebrone.webp" alt="Tenebrone"><img src="ing_glop.webp" alt="Glop"><img src="ing_tremolo.webp" alt="Tremolo"><img src="ing_scompiglio.webp" alt="Scompiglio"></div>
+	</div>
+	<div id="blocchi">
+		<section id="android" style="--targa: url(ing_targa_tenebrone.webp)">
+			<b class="nome">TENEBRONE</b>
+			<h2 data-t="a1">Hai Android? Si gioca nell'app!</h2>
+			<p data-t="a2">ORDINO di scaricarla dal Play Store. È la versione di prova ed è gratis: tocca «Diventa tester», poi scarica.</p>
+			<a class="tasto" href="https://play.google.com/apps/testing/com.brucedevstudio.oddnauts" data-t="a3">VAI AL PLAY STORE</a>
+			<div id="progressi" hidden>
+				<p data-t="s1">Hai già giocato in questo browser? Entra un'ultima volta e accedi con Google: nell'app ritrovi Storia, carte e monete.</p>
+				<p><a href="gioca.html?salva" data-t="s2">Porta i progressi nell'app</a></p>
+			</div>
+		</section>
+		<section id="elenco" style="--targa: url(ing_targa_glop.webp)">
+			<b class="nome">GLOP</b>
+			<h2 data-t="e1">Il Play Store non ti fa entrare?</h2>
+			<p data-t="e2">Vuol dire che non sei ancora nell'elenco. Niente panico, c'è posto! Scrivimi l'indirizzo Gmail che usi sul telefono e ti abilito.</p>
+			<a class="tasto" id="contatti" href="https://brucedevstudio.com/contact/" data-t="e3">SCRIVIMI</a>
+		</section>
+		<section id="iphone" style="--targa: url(ing_targa_tremolo.webp)">
+			<b class="nome">TREMOLO</b>
+			<h2 data-t="i1">Hai un iPhone?</h2>
+			<p data-t="i2">Sull'App Store non ci siamo ancora. Me lo sentivo. Però puoi continuare a provare il gioco da qui, nel browser.</p>
+			<a class="tasto" href="gioca.html" data-t="gioca">GIOCA QUI</a>
+		</section>
+		<section id="pc" style="--targa: url(ing_targa_scompiglio.webp)">
+			<b class="nome" style="font-size: 16px">SCOMPIGLIO</b>
+			<h2 data-t="p1">Sei al computer?</h2>
+			<p data-t="p2">Anche da lì si combinano disastri! Si gioca nel browser, col mouse.</p>
+			<a class="tasto" href="gioca.html" data-t="gioca">GIOCA QUI</a>
+		</section>
+	</div>
+</main>
+<script>
+{
+	const EN = {
+		a1: "On Android? Play in the app!", a2: "I COMMAND you to get it from the Play Store. It's the test version and it's free: tap “Become a tester”, then download.", a3: "GO TO PLAY STORE",
+		s1: "Already played in this browser? Come in one last time and sign in with Google: your Story, cards and coins will be waiting in the app.", s2: "Bring my progress to the app",
+		e1: "Play Store won't let you in?", e2: "That means you're not on the list yet. Don't panic, there's room! Send me the Gmail address you use on your phone and I'll add you.", e3: "WRITE TO ME",
+		i1: "On an iPhone?", i2: "We're not on the App Store yet. I knew it. But you can keep trying the game right here, in the browser.", gioca: "PLAY HERE",
+		p1: "On a computer?", p2: "You can cause disasters there too! Play in the browser, with your mouse."
+	};
+	if (!navigator.language.toLowerCase().startsWith("it")) {
+		document.documentElement.lang = "en";
+		for (const e of document.querySelectorAll("[data-t]")) e.textContent = EN[e.dataset.t];
+		document.getElementById("contatti").href = "https://brucedevstudio.com/en/contact/";
 	}
-
-	function setStatusNotice(text) {
-		while (statusNotice.lastChild) {
-			statusNotice.removeChild(statusNotice.lastChild);
-		}
-		const lines = text.split('\n');
-		lines.forEach((line) => {
-			statusNotice.appendChild(document.createTextNode(line));
-			statusNotice.appendChild(document.createElement('br'));
-		});
+	const ua = navigator.userAgent;
+	const io = /android/i.test(ua) ? "android" : /iphone|ipad|ipod/i.test(ua) || (/macintosh/i.test(ua) && navigator.maxTouchPoints > 1) ? "iphone" : "pc";
+	const ORDINE = { android: ["android", "elenco", "iphone", "pc"], iphone: ["iphone", "android", "elenco", "pc"], pc: ["pc", "android", "elenco", "iphone"] };
+	const blocchi = document.getElementById("blocchi");
+	for (const id of ORDINE[io]) blocchi.append(document.getElementById(id));
+	if (io === "android") {
+		for (const a of document.querySelectorAll('a[href="gioca.html"]')) a.remove(); // da Android il gioco nel browser non parte
+		// /userfs e' il salvataggio del gioco: c'e' solo se qui si e' gia' giocato. Se il browser non sa dirlo, si mostra lo stesso.
+		const mostra = () => document.getElementById("progressi").hidden = false;
+		if (indexedDB.databases) indexedDB.databases().then(d => d.some(x => x.name === "/userfs") && mostra(), mostra);
+		else mostra();
 	}
-
-	function displayFailureNotice(err) {
-		console.error(err);
-		if (err instanceof Error) {
-			setStatusNotice(err.message);
-		} else if (typeof err === 'string') {
-			setStatusNotice(err);
-		} else {
-			setStatusNotice('An unknown error occurred.');
-		}
-		setStatusMode('notice');
-		initializing = false;
-	}
-
-	const missing = Engine.getMissingFeatures({
-		threads: GODOT_THREADS_ENABLED,
-	});
-
-	if (missing.length !== 0) {
-		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
-			let serviceWorkerRegistrationPromise;
-			try {
-				serviceWorkerRegistrationPromise = navigator.serviceWorker.getRegistration();
-			} catch (err) {
-				serviceWorkerRegistrationPromise = Promise.reject(new Error('Service worker registration failed.'));
-			}
-			// There's a chance that installing the service worker would fix the issue
-			Promise.race([
-				serviceWorkerRegistrationPromise.then((registration) => {
-					if (registration != null) {
-						return Promise.reject(new Error('Service worker already exists.'));
-					}
-					return registration;
-				}).then(() => engine.installServiceWorker()),
-				// For some reason, `getRegistration()` can stall
-				new Promise((resolve) => {
-					setTimeout(() => resolve(), 2000);
-				}),
-			]).then(() => {
-				// Reload if there was no error.
-				window.location.reload();
-			}).catch((err) => {
-				console.error('Error while registering service worker:', err);
-			});
-		} else {
-			// Display the message as usual
-			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
-			displayFailureNotice(missingMsg + missing.join('\n'));
-		}
-	} else {
-		setStatusMode('progress');
-		engine.startGame({
-			'onProgress': function (current, total) {
-				if (current > 0 && total > 0) {
-					statusProgress.value = current;
-					statusProgress.max = total;
-				} else {
-					statusProgress.removeAttribute('value');
-					statusProgress.removeAttribute('max');
-				}
-			},
-		}).then(() => {
-			setStatusMode('hidden');
-		}, displayFailureNotice);
-	}
-}());
-		</script>
-	</body>
+}
+</script>
+</body>
 </html>
-
