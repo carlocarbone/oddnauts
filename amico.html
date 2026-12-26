@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Oddnauts</title>
+<link rel="icon" href="index.icon.png">
+<style>
+	body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #1a0f2e; color: #fff; font: 20px/1.4 system-ui, sans-serif; text-align: center; }
+	main { width: min(88vw, 380px); padding: 24px 0; }
+	img { width: 112px; border-radius: 24px; }
+	h1 { font-size: 26px; margin: 16px 0 6px; }
+	.codice { display: inline-block; margin: 14px 0 20px; padding: 8px 22px; border: 3px solid #ffd35a; border-radius: 16px; background: #0d0819; color: #ffd35a; font-size: 34px; font-weight: 800; letter-spacing: 5px; }
+	a { display: block; margin: 12px 0; padding: 17px; border-radius: 18px; background: #ffd35a; color: #1a0f2e; font-weight: 800; text-decoration: none; }
+	a.due { background: #5b3a8f; color: #fff; }
+	a:focus-visible { outline: 4px solid #fff; }
+	p { margin: 8px 0; color: #d8cdea; font-size: 17px; }
+	[hidden] { display: none; }
+</style>
+</head>
+<body>
+<main>
+	<img src="index.icon.png" alt="">
+	<h1 id="titolo"></h1>
+	<div class="codice" id="codice" hidden></div>
+	<a id="app" hidden></a>
+	<a id="web" class="due"></a>
+	<p id="nota"></p>
+</main>
+<script>
+// Il codice sta dopo il #: non arriva a nessun server. Qui non parte niente: la richiesta la conferma chi gioca, nel gioco.
+const T = {
+	it: { titolo: "Sali a bordo di Oddnauts!", app: "APRI NELL'APP", web: "GIOCA SUL WEB", nota: "Il gioco ti chiederà se vuoi mandare la richiesta d'amicizia. Puoi anche scrivere il codice a mano in AMICI.", rotto: "Questo codice non è valido", rotto_nota: "Chiedi al tuo amico di farti inquadrare di nuovo il QR." },
+	en: { titolo: "Come aboard Oddnauts!", app: "OPEN IN THE APP", web: "PLAY ON THE WEB", nota: "The game will ask if you want to send the friend request. You can also type the code by hand in FRIENDS.", rotto: "This code isn't valid", rotto_nota: "Ask your friend to show you the QR again." }
+};
+const lingua = navigator.language.toLowerCase().startsWith("it") ? "it" : "en";
+const t = T[lingua];
+const $ = id => document.getElementById(id);
+const codice = location.hash.slice(1).toUpperCase();
+const buono = /^[23456789BCDFGHJKMNPQRSTVWXYZ]{6}$/.test(codice);
+document.documentElement.lang = lingua;
+$("titolo").textContent = buono ? t.titolo : t.rotto;
+$("nota").textContent = buono ? t.nota : t.rotto_nota;
+$("web").textContent = t.web;
+// L'ora distingue un codice inquadrato di nuovo dallo stesso link che Android ripropone.
+const dati = buono ? "amico=" + codice + "&ora=" + Date.now() : "";
+$("web").href = "index.html" + (buono ? "#" + dati : "");
+if (buono) {
+	$("codice").textContent = codice;
+	$("codice").hidden = false;
+	if (/android/i.test(navigator.userAgent)) {
+		$("app").textContent = t.app;
+		$("app").href = "intent://amico?" + dati + "#Intent;scheme=com.brucedevstudio.oddnauts;package=com.brucedevstudio.oddnauts;end";
+		$("app").hidden = false;
+	}
+}
+</script>
+</body>
+</html>
