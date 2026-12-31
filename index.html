@@ -14,6 +14,8 @@
 <meta property="og:image" content="https://carlocarbone.github.io/oddnauts/index.icon.png">
 <link rel="icon" href="index.icon.png">
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Oddnauts">
+<script>if (/android/i.test(navigator.userAgent)) document.querySelector('link[rel=manifest]').remove(); // li' c'e' l'app del Play Store: niente "Installa" dal browser</script>
 <style>
 	@font-face { font-family: Oddnauts; src: url(ing_font.ttf); font-display: swap; }
 	* { box-sizing: border-box; min-width: 0; }
@@ -38,11 +40,16 @@
 	h1 { margin: 0; font-size: 0; }
 	h2 { margin: 0 0 6px; font-size: 27px; line-height: 1.1; }
 	p { margin: 0 0 12px; }
-	.tasto { display: inline-flex; align-items: center; justify-content: center; min-height: 76px; width: min(100%, 300px); padding: 10px 26px; background: url(ing_bottone.webp) center / 100% 100% no-repeat; color: #fff; font-size: 22px; line-height: 1.1; text-decoration: none; text-shadow: 0 2px 0 #1b1024, 0 0 6px #1b1024; }
+	.tasto { display: inline-flex; align-items: center; justify-content: center; min-height: 76px; width: min(100%, 300px); padding: 10px 26px; background: url(ing_bottone.webp) center / 100% 100% no-repeat; color: #fff; font: 22px/1.1 Oddnauts, system-ui, sans-serif; border: 0; cursor: pointer; text-decoration: none; text-shadow: 0 2px 0 #1b1024, 0 0 6px #1b1024; }
 	.tasto:focus-visible { outline: 4px solid #5b3a8f; border-radius: 16px; }
 	.tasto:active { transform: scale(.97); }
 	#progressi { margin: 4px 0 8px; padding-top: 14px; border-top: 3px dashed #b99b6b; }
 	#progressi a { color: #5b2a8f; }
+	#casa { margin: 14px 0 8px; padding-top: 14px; border-top: 3px dashed #b99b6b; }
+	#casa h3 { margin: 0 0 8px; font-size: 22px; line-height: 1.1; }
+	#casa ol { margin: 0 0 12px; padding: 0; list-style: none; text-align: left; }
+	#casa li { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+	#casa svg { flex: none; width: 44px; height: 44px; padding: 8px; border: 2px solid #b99b6b; border-radius: 12px; background: #fff6df; fill: none; stroke: #5b2a8f; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 	[hidden] { display: none; }
 	@media (prefers-reduced-motion: reduce) { .ciurma img { animation: none; } }
 </style>
@@ -77,12 +84,23 @@
 			<h2 data-t="i1">Hai un iPhone?</h2>
 			<p data-t="i2">Sull'App Store non ci siamo ancora. Me lo sentivo. Però puoi continuare a provare il gioco da qui, nel browser.</p>
 			<a class="tasto" href="gioca.html" data-t="gioca">GIOCA QUI</a>
+			<div id="casa">
+				<h3 data-t="c1">Mettilo sulla Home</h3>
+				<p data-t="c2">Così si apre a tutto schermo, come un'app. Apri questa pagina con Safari, poi:</p>
+				<ol>
+					<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M8 10H5v11h14V10h-3"/></svg><span data-t="c3">Tocca Condividi. Se non lo vedi, prima tocca i tre puntini.</span></li>
+					<li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg><span data-t="c4">Scorri e scegli «Aggiungi alla schermata Home».</span></li>
+					<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg><span data-t="c5">Conferma con «Aggiungi». Trovi l'icona fra le tue app.</span></li>
+				</ol>
+				<p data-t="c6">Hai già giocato nel browser? Prima accedi al tuo account lì, poi accedi anche dall'icona: ritrovi Storia, carte e monete. Senza account si riparte da zero.</p>
+			</div>
 		</section>
 		<section id="pc" style="--targa: url(ing_targa_scompiglio.webp)">
 			<b class="nome" style="font-size: 16px">SCOMPIGLIO</b>
 			<h2 data-t="p1">Sei al computer?</h2>
 			<p data-t="p2">Anche da lì si combinano disastri! Si gioca nel browser, col mouse.</p>
 			<a class="tasto" href="gioca.html" data-t="gioca">GIOCA QUI</a>
+			<button class="tasto" id="installa" type="button" data-t="p3" hidden>INSTALLA</button>
 		</section>
 	</div>
 </main>
@@ -93,7 +111,10 @@
 		s1: "Already played in this browser? Come in one last time and sign in: your Story, cards and coins will be waiting in the app.", s2: "Bring my progress to the app",
 		e1: "Play Store won't let you in?", e2: "That means you're not on the list yet. Don't panic, there's room! Send me the Gmail address you use on your phone and I'll add you.", e3: "WRITE TO ME",
 		i1: "On an iPhone?", i2: "We're not on the App Store yet. I knew it. But you can keep trying the game right here, in the browser.", gioca: "PLAY HERE",
-		p1: "On a computer?", p2: "You can cause disasters there too! Play in the browser, with your mouse."
+		p1: "On a computer?", p2: "You can cause disasters there too! Play in the browser, with your mouse.", p3: "INSTALL",
+		c1: "Put it on your Home Screen", c2: "It opens full screen, just like an app. Open this page in Safari, then:",
+		c3: "Tap Share. If you can't see it, tap the three dots first.", c4: "Scroll down and choose “Add to Home Screen”.", c5: "Confirm with “Add”. The icon is now with your apps.",
+		c6: "Already played in the browser? Sign in to your account there first, then sign in from the icon too: your Story, cards and coins will be waiting. Without an account you start from scratch."
 	};
 	// Molti telefoni italiani hanno il browser in inglese: basta l'italiano fra le lingue, o il fuso di Roma. La scelta a mano vince.
 	const italiano = () => navigator.languages.some(l => l.toLowerCase().startsWith("it")) || Intl.DateTimeFormat().resolvedOptions().timeZone === "Europe/Rome";
@@ -118,6 +139,12 @@
 	const ORDINE = { android: ["android", "elenco", "iphone", "pc"], iphone: ["iphone", "android", "elenco", "pc"], pc: ["pc", "android", "elenco", "iphone"] };
 	const blocchi = document.getElementById("blocchi");
 	for (const id of ORDINE[io]) blocchi.append(document.getElementById(id));
+	// Chrome ed Edge sul computer: il tasto c'e' solo quando il browser puo' davvero installare.
+	const installa = document.getElementById("installa");
+	let invito;
+	addEventListener("beforeinstallprompt", e => { invito = e; installa.hidden = false; });
+	addEventListener("appinstalled", () => installa.hidden = true);
+	installa.onclick = () => { installa.hidden = true; invito.prompt(); }; // l'invito vale una volta; se serve il browser ne manda un altro
 	if (io === "android") {
 		for (const a of document.querySelectorAll('a[href="gioca.html"]')) a.remove(); // da Android il gioco nel browser non parte
 		// /userfs e' il salvataggio del gioco: c'e' solo se qui si e' gia' giocato. Se il browser non sa dirlo, si mostra lo stesso.

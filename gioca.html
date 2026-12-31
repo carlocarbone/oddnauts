@@ -2,7 +2,7 @@
 <html lang="en">
 	<head>
 		<meta charset="utf-8">
-		<script>if (/android/i.test(navigator.userAgent)) { const p = new URLSearchParams(location.search); if (p.has('salva') || p.has('code') || p.has('error')) sessionStorage.setItem('oddnauts_salva', '1'); if (!sessionStorage.getItem('oddnauts_salva')) location.replace('./'); }</script>
+		<link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Oddnauts"><script>if (/android/i.test(navigator.userAgent)) { document.querySelector('link[rel=manifest]').remove(); const p = new URLSearchParams(location.search); if (p.has('salva') || p.has('code') || p.has('error')) sessionStorage.setItem('oddnauts_salva', '1'); if (!sessionStorage.getItem('oddnauts_salva')) location.replace('./'); }</script>
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
 		<title>Oddnauts (prototipo)</title>
 		<meta name="claude:search" content="Prototipo giocabile di una raccolta di microgiochi caotici di pochi secondi, stile WarioWare. Si tocca lo schermo per fermare un indicatore, mangiare biscotti e schivare sassi con quattro creature buffe. Verticale, per telefono, esportato da Godot.">

@@ -1,0 +1,14 @@
+{
+ "id": "./gioca.html",
+ "name": "Oddnauts",
+ "short_name": "Oddnauts",
+ "start_url": "./gioca.html",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#1b1626",
+ "theme_color": "#1b1024",
+ "icons": [
+  { "src": "index.apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+  { "src": "index.icon.png", "sizes": "512x512", "type": "image/png" }
+ ]
+}
